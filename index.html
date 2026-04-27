@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Бухгалтерский тренажер | Журнал операций (1 квартал)</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #eef2f5;
+      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .trainer {
+      max-width: 1300px;
+      width: 100%;
+      background: white;
+      border-radius: 2rem;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.01);
+      padding: 2rem 1.8rem 2.2rem;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .header-with-hint {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .example-title {
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: -0.2px;
+      color: #1a2c3e;
+      margin: 0;
+    }
+
+    /* Лампочка */
+    .hint-bulb {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hint-bulb:hover {
+      transform: scale(1.15);
+    }
+
+    .bulb-icon {
+      width: 48px;
+      height: 48px;
+      background: #ffc107;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: all 0.2s;
+    }
+
+    .bulb-icon svg {
+      width: 28px;
+      height: 28px;
+      fill: #fff;
+    }
+
+    .bulb-icon:hover {
+      background: #ffb300;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Модальное окно с подсказкой */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 2rem;
+      max-width: 95%;
+      width: 1100px;
+      max-height: 85vh;
+      overflow: auto;
+      padding: 1.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      position: relative;
+      animation: slideUp 0.2s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.8rem;
+    }
+
+    .modal-header h3 {
+      font-size: 1.3rem;
+      font-weight: 500;
+      color: #1a2c3e;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: #6c7f8f;
+      transition: 0.2s;
+      line-height: 1;
+    }
+
+    .close-modal:hover {
+      color: #1a2c3e;
+    }
+
+    .hint-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .hint-table th, .hint-table td {
+      border: 1px solid #d1d9e6;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .hint-table th {
+      background: #f0f6fe;
+      font-weight: 600;
+      color: #1f4970;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .journal-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 12px;
+      margin: 1.2rem 0 1rem;
+    }
+
+    .journal-table th {
+      text-align: left;
+      font-weight: 500;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6c7f8f;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .journal-table td {
+      padding: 12px 8px 12px 0;
+      vertical-align: middle;
+      font-size: 0.95rem;
+      color: #1e2f3c;
+    }
+
+    .entry-desc {
+      font-weight: 500;
+      color: #1f3e4c;
+    }
+
+    .account-cell {
+      min-width: 130px;
+    }
+
+    .account-select {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: 'Segoe UI', 'Inter', monospace;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: white;
+      border: 1.5px solid #95CAFA;
+      border-radius: 16px;
+      color: #1f2f3c;
+      cursor: pointer;
+      transition: all 0.2s;
+      outline: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235f7f9e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 14px;
+    }
+
+    .sum-input {
+      width: 150px;
+      padding: 10px 12px;
+      font-family: 'SF Mono', 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: white;
+      border: 1.5px solid #95CAFA;
+      border-radius: 16px;
+      color: #1f2f3c;
+      transition: all 0.2s;
+      outline: none;
+      text-align: right;
+    }
+
+    /* Стили для подсветки */
+    .account-select.valid-green, .sum-input.valid-green {
+      background-color: #e1f7e8;
+      border-color: #2b8c5e;
+      color: #1a5a3e;
+    }
+
+    .account-select.invalid-red, .sum-input.invalid-red {
+      background-color: #ffe6e5;
+      border-color: #d9534f;
+      color: #a03430;
+    }
+
+    .check-btn {
+      background: white;
+      border: 1.5px solid #95CAFA;
+      padding: 12px 28px;
+      font-family: 'Segoe UI', 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #2c577c;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 20px;
+      margin-bottom: 8px;
+      width: fit-content;
+      letter-spacing: 0.3px;
+      background-color: #ffffff;
+    }
+
+    .check-btn:hover {
+      background-color: #f1f7fe;
+      border-color: #7bb2e2;
+      color: #1c4768;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .check-btn:active {
+      transform: scale(0.98);
+    }
+
+    .status-message {
+      font-size: 0.85rem;
+      margin-top: 1rem;
+      color: #4e6e85;
+      font-weight: 400;
+      min-height: 2rem;
+    }
+
+    @media (max-width: 800px) {
+      .trainer {
+        padding: 1.3rem;
+      }
+      .account-select, .sum-input {
+        font-size: 0.7rem;
+        padding: 6px 6px;
+      }
+      .sum-input {
+        width: 110px;
+      }
+      .entry-desc {
+        font-size: 0.8rem;
+      }
+    }
+
+    footer {
+      font-size: 0.7rem;
+      text-align: center;
+      margin-top: 1.8rem;
+      color: #9bb1c2;
+      border-top: 1px solid #eef2f8;
+      padding-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+<div class="trainer">
+  <div class="header-with-hint">
+    <div class="example-title">Журнал операций за 1 квартал</div>
+    <div class="hint-bulb" id="hintBulb">
+      <div class="bulb-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.87-3.13-7-7-7zM9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <table class="journal-table">
+    <thead>
+      <tr><th>Содержание операции</th><th>Дебет</th><th>Кредит</th><th>Сумма, руб.</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="entry-desc">Внесли аванс покупателю за рекламу</td>
+        <td class="account-cell"><select class="account-select" id="op1_debit"><option value="" disabled selected>—</option><option value="76">76</option><option value="51">51</option><option value="62.01">62.01</option><option value="90.01">90.01</option><option value="44">44</option><option value="90.02">90.02</option></select></td>
+        <td class="account-cell"><select class="account-select" id="op1_credit"><option value="" disabled selected>—</option><option value="51">51</option><option value="76">76</option><option value="62.01">62.01</option><option value="90.01">90.01</option><option value="44">44</option><option value="90.02">90.02</option></select></td>
+        <td><input type="text" class="sum-input" id="op1_sum" placeholder="Введите сумму" inputmode="numeric"></td>
+      </tr>
+      <tr><td class="entry-desc">Отгрузили товар покупателю в первом квартале</td>
+        <td class="account-cell"><select class="account-select" id="op2_debit"><option value="" disabled selected>—</option><option value="62.01">62.01</option><option value="90.01">90.01</option><option value="76">76</option><option value="51">51</option><option value="44">44</option><option value="90.02">90.02</option></select></td>
+        <td class="account-cell"><select class="account-select" id="op2_credit"><option value="" disabled selected>—</option><option value="90.01">90.01</option><option value="62.01">62.01</option><option value="76">76</option><option value="51">51</option><option value="44">44</option><option value="90.02">90.02</option></select></td>
+        <td><input type="text" class="sum-input" id="op2_sum" placeholder="Введите сумму" inputmode="numeric"></td>
+      </tr>
+      <tr><td class="entry-desc">Списали расходы на рекламу в первом квартале<br><span style="font-size:0.75rem; color:#6c7f8f;"></span></td>
+        <td class="account-cell"><select class="account-select" id="op3_debit"><option value="" disabled selected>—</option><option value="44">44</option><option value="76">76</option><option value="90.01">90.01</option><option value="51">51</option><option value="62.01">62.01</option><option value="90.02">90.02</option></select></td>
+        <td class="account-cell"><select class="account-select" id="op3_credit"><option value="" disabled selected>—</option><option value="76">76</option><option value="44">44</option><option value="90.01">90.01</option><option value="51">51</option><option value="62.01">62.01</option><option value="90.02">90.02</option></select></td>
+        <td><input type="text" class="sum-input" id="op3_sum" placeholder="Введите сумму" inputmode="numeric"></td>
+      </tr>
+      <tr><td class="entry-desc">Списали часть разницы между рыночной ценой по рекламе и ее договорной оценкой за первый квартал<br><span style="font-size:0.75rem; color:#6c7f8f;"></span></td>
+        <td class="account-cell"><select class="account-select" id="op4_debit"><option value="" disabled selected>—</option><option value="90.01">90.01</option><option value="76">76</option><option value="44">44</option><option value="51">51</option><option value="62.01">62.01</option><option value="90.02">90.02</option></select></td>
+        <td class="account-cell"><select class="account-select" id="op4_credit"><option value="" disabled selected>—</option><option value="76">76</option><option value="90.01">90.01</option><option value="44">44</option><option value="51">51</option><option value="62.01">62.01</option><option value="90.02">90.02</option></select></td>
+        <td><input type="text" class="sum-input" id="op4_sum" placeholder="Введите сумму" inputmode="numeric"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="display: flex; justify-content: flex-start;">
+    <button class="check-btn" id="checkButton">Проверить</button>
+  </div>
+  <div class="status-message" id="statusMsg"></div>
+  <footer>Выберите корреспонденцию счетов и введите суммы (только цифры, без пробелов).</footer>
+</div>
+
+<!-- Модальное окно с подсказкой -->
+<div id="hintModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>📘 Правильный ответ</h3>
+      <button class="close-modal" id="closeModalBtn">&times;</button>
+    </div>
+    <table class="hint-table">
+      <thead><tr><th>Содержание операции</th><th>Дебет</th><th>Кредит</th><th>Сумма, руб.</th></tr></thead>
+      <tbody>
+        <tr><td>Внесли аванс покупателю за рекламу</td><td>76</td><td>51</td><td>4 000 000</td></tr>
+        <tr><td>Отгрузили товар покупателю в первом квартале</td><td>62.01</td><td>90.01</td><td>7 000 000</td></tr>
+        <tr><td>Списали расходы на рекламу в первом квартале</td><td>44</td><td>76</td><td>750 000</td></tr>
+        <tr><td>Списали часть разницы между рыночной ценой по рекламе и ее договорной оценкой за первый квартал</td><td>90.01</td><td>76</td><td>250 000</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // Правильные значения
+  const correctData = {
+    debit: { op1_debit: "76", op2_debit: "62.01", op3_debit: "44", op4_debit: "90.01" },
+    credit: { op1_credit: "51", op2_credit: "90.01", op3_credit: "76", op4_credit: "76" },
+    sum: { op1_sum: 4000000, op2_sum: 7000000, op3_sum: 750000, op4_sum: 250000 }
+  };
+
+  function checkAnswers() {
+    let allValid = true;
+
+    // Проверка дебета и кредита
+    for (let i = 1; i <= 4; i++) {
+      const debitSelect = document.getElementById(`op${i}_debit`);
+      const creditSelect = document.getElementById(`op${i}_credit`);
+      const correctDebit = correctData.debit[`op${i}_debit`];
+      const correctCredit = correctData.credit[`op${i}_credit`];
+
+      // Дебет
+      if (debitSelect.value === correctDebit) {
+        debitSelect.classList.add('valid-green');
+        debitSelect.classList.remove('invalid-red');
+      } else {
+        debitSelect.classList.add('invalid-red');
+        debitSelect.classList.remove('valid-green');
+        allValid = false;
+      }
+
+      // Кредит
+      if (creditSelect.value === correctCredit) {
+        creditSelect.classList.add('valid-green');
+        creditSelect.classList.remove('invalid-red');
+      } else {
+        creditSelect.classList.add('invalid-red');
+        creditSelect.classList.remove('valid-green');
+        allValid = false;
+      }
+    }
+
+    // Проверка сумм
+    for (let i = 1; i <= 4; i++) {
+      const sumInput = document.getElementById(`op${i}_sum`);
+      const correctSum = correctData.sum[`op${i}_sum`];
+      let rawValue = sumInput.value.trim().replace(/\s/g, '');
+      let numValue = parseInt(rawValue, 10);
+      
+      if (!isNaN(numValue) && numValue === correctSum) {
+        sumInput.classList.add('valid-green');
+        sumInput.classList.remove('invalid-red');
+      } else {
+        sumInput.classList.add('invalid-red');
+        sumInput.classList.remove('valid-green');
+        allValid = false;
+      }
+    }
+
+    // Сообщение
+    const msgDiv = document.getElementById('statusMsg');
+    if (allValid) {
+      msgDiv.innerHTML = "✓ Все верно!";
+      msgDiv.style.color = "#2b8c5e";
+    } else {
+      msgDiv.innerHTML = "✗ Есть ошибки.";
+      msgDiv.style.color = "#c05a4a";
+    }
+  }
+
+  // Сброс подсветки при изменении (чтобы не висела зеленая/красная)
+  function resetOnChange() {
+    for (let i = 1; i <= 4; i++) {
+      const debitSelect = document.getElementById(`op${i}_debit`);
+      const creditSelect = document.getElementById(`op${i}_credit`);
+      const sumInput = document.getElementById(`op${i}_sum`);
+      
+      debitSelect?.addEventListener('change', () => {
+        debitSelect.classList.remove('valid-green', 'invalid-red');
+        document.getElementById('statusMsg').innerHTML = "Нажмите «Проверить» для оценки.";
+      });
+      creditSelect?.addEventListener('change', () => {
+        creditSelect.classList.remove('valid-green', 'invalid-red');
+        document.getElementById('statusMsg').innerHTML = "Нажмите «Проверить» для оценки.";
+      });
+      sumInput?.addEventListener('input', () => {
+        sumInput.classList.remove('valid-green', 'invalid-red');
+        document.getElementById('statusMsg').innerHTML = "Нажмите «Проверить» для оценки.";
+      });
+    }
+  }
+
+  // Кнопка проверки
+  document.getElementById('checkButton').addEventListener('click', checkAnswers);
+  resetOnChange();
+
+  // Модальное окно
+  const modal = document.getElementById('hintModal');
+  const bulb = document.getElementById('hintBulb');
+  const closeBtn = document.getElementById('closeModalBtn');
+  bulb.onclick = () => modal.classList.add('active');
+  closeBtn.onclick = () => modal.classList.remove('active');
+  modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('active'); };
+</script>
+</body>
+</html>
