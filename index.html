@@ -342,20 +342,15 @@
         <td class="account-cell"><select class="account-select" id="op1_credit"><option value="" disabled selected>—</option><option value="51">51</option><option value="76">76</option><option value="62.01">62.01</option><option value="90.01">90.01</option><option value="44">44</option><option value="90.02">90.02</option></select></td>
         <td><input type="text" class="sum-input" id="op1_sum" placeholder="Введите сумму" inputmode="numeric"></td>
       </tr>
-      <tr><td class="entry-desc">Отгрузили товар покупателю в первом квартале</td>
-        <td class="account-cell"><select class="account-select" id="op2_debit"><option value="" disabled selected>—</option><option value="62.01">62.01</option><option value="90.01">90.01</option><option value="76">76</option><option value="51">51</option><option value="44">44</option><option value="90.02">90.02</option></select></td>
-        <td class="account-cell"><select class="account-select" id="op2_credit"><option value="" disabled selected>—</option><option value="90.01">90.01</option><option value="62.01">62.01</option><option value="76">76</option><option value="51">51</option><option value="44">44</option><option value="90.02">90.02</option></select></td>
+      <tr><td class="entry-desc">Списали расходы на рекламу в первом квартале<br><span style="font-size:0.75rem; color:#6c7f8f;"></span></td>
+        <td class="account-cell"><select class="account-select" id="op2_debit"><option value="" disabled selected>—</option><option value="44">44</option><option value="76">76</option><option value="90.01">90.01</option><option value="51">51</option><option value="62.01">62.01</option><option value="90.02">90.02</option></select></td>
+        <td class="account-cell"><select class="account-select" id="op2_credit"><option value="" disabled selected>—</option><option value="76">76</option><option value="44">44</option><option value="90.01">90.01</option><option value="51">51</option><option value="62.01">62.01</option><option value="90.02">90.02</option></select></td>
         <td><input type="text" class="sum-input" id="op2_sum" placeholder="Введите сумму" inputmode="numeric"></td>
       </tr>
-      <tr><td class="entry-desc">Списали расходы на рекламу в первом квартале<br><span style="font-size:0.75rem; color:#6c7f8f;"></span></td>
-        <td class="account-cell"><select class="account-select" id="op3_debit"><option value="" disabled selected>—</option><option value="44">44</option><option value="76">76</option><option value="90.01">90.01</option><option value="51">51</option><option value="62.01">62.01</option><option value="90.02">90.02</option></select></td>
-        <td class="account-cell"><select class="account-select" id="op3_credit"><option value="" disabled selected>—</option><option value="76">76</option><option value="44">44</option><option value="90.01">90.01</option><option value="51">51</option><option value="62.01">62.01</option><option value="90.02">90.02</option></select></td>
-        <td><input type="text" class="sum-input" id="op3_sum" placeholder="Введите сумму" inputmode="numeric"></td>
-      </tr>
       <tr><td class="entry-desc">Списали часть разницы между рыночной ценой по рекламе и ее договорной оценкой за первый квартал<br><span style="font-size:0.75rem; color:#6c7f8f;"></span></td>
-        <td class="account-cell"><select class="account-select" id="op4_debit"><option value="" disabled selected>—</option><option value="90.01">90.01</option><option value="76">76</option><option value="44">44</option><option value="51">51</option><option value="62.01">62.01</option><option value="90.02">90.02</option></select></td>
-        <td class="account-cell"><select class="account-select" id="op4_credit"><option value="" disabled selected>—</option><option value="76">76</option><option value="90.01">90.01</option><option value="44">44</option><option value="51">51</option><option value="62.01">62.01</option><option value="90.02">90.02</option></select></td>
-        <td><input type="text" class="sum-input" id="op4_sum" placeholder="Введите сумму" inputmode="numeric"></td>
+        <td class="account-cell"><select class="account-select" id="op3_debit"><option value="" disabled selected>—</option><option value="90.01">90.01</option><option value="76">76</option><option value="44">44</option><option value="51">51</option><option value="62.01">62.01</option><option value="90.02">90.02</option></select></td>
+        <td class="account-cell"><select class="account-select" id="op3_credit"><option value="" disabled selected>—</option><option value="76">76</option><option value="90.01">90.01</option><option value="44">44</option><option value="51">51</option><option value="62.01">62.01</option><option value="90.02">90.02</option></select></td>
+        <td><input type="text" class="sum-input" id="op3_sum" placeholder="Введите сумму" inputmode="numeric"></td>
       </tr>
     </tbody>
   </table>
@@ -378,7 +373,6 @@
       <thead><tr><th>Содержание операции</th><th>Дебет</th><th>Кредит</th><th>Сумма, руб.</th></tr></thead>
       <tbody>
         <tr><td>Внесли аванс покупателю за рекламу</td><td>76</td><td>51</td><td>4 000 000</td></tr>
-        <tr><td>Отгрузили товар покупателю в первом квартале</td><td>62.01</td><td>90.01</td><td>7 000 000</td></tr>
         <tr><td>Списали расходы на рекламу в первом квартале</td><td>44</td><td>76</td><td>750 000</td></tr>
         <tr><td>Списали часть разницы между рыночной ценой по рекламе и ее договорной оценкой за первый квартал</td><td>90.01</td><td>76</td><td>250 000</td></tr>
       </tbody>
@@ -387,18 +381,18 @@
 </div>
 
 <script>
-  // Правильные значения
+  // Правильные значения (без операции "Отгрузили товар")
   const correctData = {
-    debit: { op1_debit: "76", op2_debit: "62.01", op3_debit: "44", op4_debit: "90.01" },
-    credit: { op1_credit: "51", op2_credit: "90.01", op3_credit: "76", op4_credit: "76" },
-    sum: { op1_sum: 4000000, op2_sum: 7000000, op3_sum: 750000, op4_sum: 250000 }
+    debit: { op1_debit: "76", op2_debit: "44", op3_debit: "90.01" },
+    credit: { op1_credit: "51", op2_credit: "76", op3_credit: "76" },
+    sum: { op1_sum: 4000000, op2_sum: 750000, op3_sum: 250000 }
   };
 
   function checkAnswers() {
     let allValid = true;
 
-    // Проверка дебета и кредита
-    for (let i = 1; i <= 4; i++) {
+    // Проверка дебета и кредита (3 операции)
+    for (let i = 1; i <= 3; i++) {
       const debitSelect = document.getElementById(`op${i}_debit`);
       const creditSelect = document.getElementById(`op${i}_credit`);
       const correctDebit = correctData.debit[`op${i}_debit`];
@@ -425,8 +419,8 @@
       }
     }
 
-    // Проверка сумм
-    for (let i = 1; i <= 4; i++) {
+    // Проверка сумм (3 операции)
+    for (let i = 1; i <= 3; i++) {
       const sumInput = document.getElementById(`op${i}_sum`);
       const correctSum = correctData.sum[`op${i}_sum`];
       let rawValue = sumInput.value.trim().replace(/\s/g, '');
@@ -453,9 +447,9 @@
     }
   }
 
-  // Сброс подсветки при изменении (чтобы не висела зеленая/красная)
+  // Сброс подсветки при изменении
   function resetOnChange() {
-    for (let i = 1; i <= 4; i++) {
+    for (let i = 1; i <= 3; i++) {
       const debitSelect = document.getElementById(`op${i}_debit`);
       const creditSelect = document.getElementById(`op${i}_credit`);
       const sumInput = document.getElementById(`op${i}_sum`);
